@@ -22,6 +22,8 @@ from app.services.certificate import CertificateService
 from app.services.parent_fish import ParentFishService
 from app.services.cost_calc import CostCalcService
 from app.services.audit_check import AuditCheckService
+from app.services.payment_request import PaymentRequestService
+from app.services.settlement_receipt import SettlementReceiptService
 
 SERVICES: dict[str, BaseModuleService] = {
     "aquafarm": AquafarmService(),
@@ -44,6 +46,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "parent_fish": ParentFishService(),
     "cost_calc": CostCalcService(),
     "audit_check": AuditCheckService(),
+    "_payment_request": PaymentRequestService(),
+    "_settlement_receipt": SettlementReceiptService(),
 }
 
 

@@ -28,6 +28,7 @@
       </span>
     </p>
 
+    <SettlementPanel v-if="showSettlement" :module-key="meta.key" />
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -104,9 +105,11 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import SettlementPanel from '@/views/SettlementPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+const showSettlement = ['sale_contract', 'cost_calc'].includes(meta.key)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
@@ -170,6 +173,7 @@ async function runAction(action: string, row: EntryRow) {
   try {
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
+    window.dispatchEvent(new CustomEvent('settlement:changed', { detail: action }))
     await reload()
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '操作失败'

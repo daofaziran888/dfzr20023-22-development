@@ -14,7 +14,16 @@ class Store:
     def __init__(self):
         self.path = Path(os.environ.get("WORKBENCH_DB", "runtime/workbench.sqlite3"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.active = ContextVar("workbench_transaction", default=None)
+        self._active = ContextVar("workbench_transaction", default=None)
+        # 以「_」开头的模块只保存结算链路内部数据，不是可浏览的业务模块。
+        self.business_modules = [name for name in SEED_ROWS if not name.startswith("_")]
+        self.internal_modules = [name for name in SEED_ROWS if name.startswith("_")]
+        self.use_path(self.path)
+
+    def use_path(self, path: Path | str) -> None:
+        """切换数据库文件并写入示例数据（测试隔离用）。"""
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self.connect()) as db, db:
             db.execute(
                 "CREATE TABLE IF NOT EXISTS modules (name TEXT PRIMARY KEY, records TEXT NOT NULL)"
@@ -32,16 +41,31 @@ class Store:
 
     @contextmanager
     def edit(self, module):
+        with self.edit_many(module) as records:
+            yield records[module]
+
+    @contextmanager
+    def edit_many(self, *modules):
+        """Open one write transaction spanning several modules.
+
+        Settlement recovery has to update the payment request, the cost entry,
+        the contract todo and the receipt together.  Taking one IMMEDIATE
+        transaction keeps the recovery idempotent: a retry either sees the
+        already persisted receipt or writes it exactly once.
+        """
+        ordered = tuple(dict.fromkeys(modules))
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
-            records = self.read(db, module)
-            token = self.active.set((db, module, records))
+            records = {module: self.read(db, module) for module in ordered}
+            token = self.active.set((db, set(ordered), records))
             try:
-                yield
-                db.execute(
-                    "UPDATE modules SET records=? WHERE name=?",
-                    (json.dumps(records, ensure_ascii=False), module),
-                )
+                yield records
+                for module in ordered:
+                    db.execute(
+                        "INSERT INTO modules(name, records) VALUES (?,?) "
+                        "ON CONFLICT(name) DO UPDATE SET records=excluded.records",
+                        (module, json.dumps(records[module], ensure_ascii=False)),
+                    )
             finally:
                 self.active.reset(token)
 
@@ -52,14 +76,25 @@ class Store:
         ).fetchone()
         return json.loads(row[0]) if row else []
 
+    @property
+    def active(self):
+        return self._active
+
+    @active.setter
+    def active(self, value):
+        self._active = value
+
     def module_names(self):
-        return sorted(SEED_ROWS)
+        """可浏览业务模块（内部结算链路模块不在工作台导航中）。"""
+        return sorted(self.business_modules)
 
     def rows(self, module):
         active = self.active.get()
         if active:
-            db, current, records = active
-            return records if module == current else self.read(db, module)
+            db, visible, records = active
+            if module in visible:
+                return records[module]
+            return self.read(db, module)
         with closing(self.connect()) as db:
             return self.read(db, module)
 
@@ -72,6 +107,9 @@ class Store:
             for key, encoded in db.execute(
                 "SELECT name, records FROM modules ORDER BY name"
             ):
+                if key.startswith("_"):
+                    # 内部结算链路在「销售结算」里单独展示，不进运营概览。
+                    continue
                 rows = json.loads(encoded)
                 modules.append(
                     dict(

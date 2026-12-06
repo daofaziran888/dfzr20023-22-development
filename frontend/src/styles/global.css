@@ -283,3 +283,63 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 销售结算恢复面板 */
+.settlement-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.settlement-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settlement-head h3 { margin: 0 0 4px; font-size: 18px; }
+.settlement-desc { margin: 0; color: var(--muted); font-size: 13px; }
+.settlement-empty { color: var(--muted); font-size: 13px; margin: 10px 0; }
+.settlement-stats { margin: 12px 0; }
+.settlement-caption { font-size: 12px; color: var(--muted); }
+.settlement-checked { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.check-chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  background: #f3f6f2;
+}
+.check-chip.done { color: #14543f; border-color: #7fb69f; background: #e4f3ea; font-weight: 700; }
+.settlement-alert {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid #b98a2c;
+  background: #fdf6e6;
+  font-size: 13px;
+}
+.settlement-scope { margin: 8px 0 0; font-size: 13px; color: #14543f; }
+.settlement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.settlement-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fbfcfb; }
+.settlement-card h4 { margin: 0 0 8px; font-size: 14px; }
+.settlement-card dl { margin: 0; }
+.settlement-card dt { font-size: 12px; color: var(--muted); }
+.settlement-card dd { margin: 0 0 8px; font-size: 13px; }
+.settlement-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.settlement-next { margin: 12px 0 0; font-size: 13px; }
+.settlement-receipt {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 4px solid #175849;
+  background: #eef6f1;
+  font-size: 13px;
+  white-space: pre-wrap;
+}

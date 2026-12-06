@@ -1,6 +1,8 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult, EntryRow, OverviewResult, PageResult, SettlementResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -61,6 +63,30 @@ export async function downloadEntries(
   anchor.click()
   document.body.removeChild(anchor)
   URL.revokeObjectURL(url)
+}
+
+// ------------------------------------------------------------------ 销售结算恢复
+export async function loadSettlement(
+  context: { batch?: string; contract_no?: string; request_no?: string } = {},
+): Promise<SettlementResult> {
+  const query = new URLSearchParams(
+    Object.fromEntries(Object.entries(context).filter(([, value]) => value)),
+  )
+  const response = await request(`/api/settlement/status?${query}`)
+  if (!response.ok) throw new Error('结算恢复状态读取失败')
+  return await response.json()
+}
+
+export async function postSettlement(
+  path: string,
+  payload: Record<string, unknown> = {},
+): Promise<SettlementResult> {
+  const response = await request(`/api/settlement/${path}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) throw new Error('结算恢复操作失败')
+  return await response.json()
 }
 
 export async function loadOverview(): Promise<OverviewResult> {

@@ -150,7 +150,7 @@ const dagEdges = computed(() => {
   }))
 })
 
-function navigateTo(target: string, zoneId?: string) {
+function navigateTo(target: string, zoneId?: string | number | boolean) {
   const path = zoneId ? `/${target}?zone=${zoneId}` : `/${target}`
   router.push(path)
 }

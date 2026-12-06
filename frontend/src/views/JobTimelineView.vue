@@ -113,7 +113,7 @@ const stats = computed(() => [
   { label: meta.metrics[2], value: rows.value.filter(r => r.status === '已确认').length },
 ])
 
-function navigateTo(moduleKey: string, zoneId?: string) {
+function navigateTo(moduleKey: string, zoneId?: string | number | boolean) {
   const path = zoneId ? `/${moduleKey}?zone=${zoneId}` : `/${moduleKey}`
   router.push(path)
 }

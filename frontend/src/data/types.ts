@@ -33,6 +33,34 @@ export type ActionResult = {
   message: string
 }
 
+/** 销售结算恢复：付款请求、回执、合同待办和成本科目的合并视图。 */
+export type SettlementResult = {
+  ok: boolean
+  message?: string
+  request_found?: boolean
+  receipt_found?: boolean
+  payment_persisted?: boolean
+  sides_match?: boolean | null
+  request?: EntryRow | null
+  receipt?: EntryRow | null
+  contract?: EntryRow | null
+  cost_entry?: EntryRow | null
+  amounts?: {
+    signed_weight_kg: number | null
+    fee: number
+    pending_verify: number
+    settleable: number
+    settled: number
+    released_weight_kg: number
+    released_amount: number
+  }
+  checks?: Record<string, boolean>
+  next_step?: { owner: string; action: string; note?: string }
+  conflict?: string
+  settle_scope?: string
+  entry?: EntryRow | null
+}
+
 export type OverviewResult = {
   cards: { label: string; value: number }[]
   modules: { name: string; created: number; pending: number; abnormal: number }[]
